@@ -8,7 +8,7 @@ on:
 jobs:
   build_and_test:
     env:
-      SOLUTION: 'src/GbxRemote.Net.sln'
+      SOLUTION: 'src/GbxRemote.Net.slnx'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,9 +21,9 @@ jobs:
 
       - name: Setup Dependencies
         run: dotnet restore $SOLUTION
-      
+
       - name: Build Solution
         run: dotnet build $SOLUTION --configuration Debug --no-restore
-        
+
       - name: Run Tests
         run: dotnet test $SOLUTION /p:Configuration=Debug --no-restore --no-build --verbosity normal
