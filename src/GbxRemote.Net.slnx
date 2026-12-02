@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Examples/">
+    <Project Path="Examples/BasicExample/BasicExample.csproj" />
+    <Project Path="Examples/CallbackExample/CallbackExample.csproj" />
+    <Project Path="Examples/Examples.Common/Examples.Common.csproj" />
+    <Project Path="Examples/ModeScriptExample/ModeScriptExample.csproj" />
+    <Project Path="Examples/MulticallExample/MulticallExample.csproj" />
+  </Folder>
+  <Project Path="GbxRemote.Net.Tests/GbxRemote.Net.Tests.csproj" />
+  <Project Path="GbxRemote.Net/GbxRemote.Net.csproj" />
+</Solution>

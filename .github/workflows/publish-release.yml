@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     env:
-      SOLUTION: 'src/GbxRemote.Net.sln'
+      SOLUTION: 'src/GbxRemote.Net.slnx'
       PROJECT: 'src/GbxRemote.Net/GbxRemote.Net.csproj'
     runs-on: ubuntu-latest
     permissions:
@@ -24,16 +24,16 @@ jobs:
 
       - name: Setup Dependencies
         run: dotnet restore $SOLUTION
-      
+
       - name: Build Solution
         run: dotnet build $SOLUTION --configuration Release -p:Version=${{github.ref_name}} --no-restore
-        
+
       - name: Run Tests
         run: dotnet test $SOLUTION /p:Configuration=Release --verbosity normal
-      
+
       - name: Nuget Pack
         run: dotnet pack $PROJECT /p:Version=${{github.ref_name}} -c Release --no-build --output package/
-      
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -50,4 +50,3 @@ jobs:
       # Push the package
       - name: NuGet push
         run: dotnet nuget push package/*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
-
