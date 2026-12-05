@@ -27,3 +27,6 @@ jobs:
 
       - name: Run Tests
         run: dotnet test --solution $SOLUTION --configuration Debug --no-build
+        env:
+          # Also runs the tests against a Trackmania server in Docker.
+          GBXREMOTE_SERVER_TESTS: 'true'
