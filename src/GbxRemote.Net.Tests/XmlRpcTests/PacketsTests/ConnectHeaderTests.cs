@@ -17,9 +17,9 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         }
 
         [Fact]
-        public void FromIOAsync_Parses_Correctly_From_Stream() {
+        public async Task FromIOAsync_Parses_Correctly_From_Stream() {
             XmlRpcIO io = fixture.NewIO(fixture.ConnectionHeaderBytes);
-            ConnectHeader header = ConnectHeader.FromIOAsync(io).GetAwaiter().GetResult();
+            ConnectHeader header = await ConnectHeader.FromIOAsync(io, TestContext.Current.CancellationToken);
 
             Assert.Equal(10, header.Length);
             Assert.Equal("Test Input", header.Protocol);

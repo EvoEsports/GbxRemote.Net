@@ -46,9 +46,9 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         }
 
         [Fact]
-        public void FromIOAsync_Correctly_Parses_Message() {
+        public async Task FromIOAsync_Correctly_Parses_Message() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodResponseBytes);
-            ResponseMessage response = ResponseMessage.FromIOAsync(io).GetAwaiter().GetResult();
+            ResponseMessage response = await ResponseMessage.FromIOAsync(io);
 
             var responseValue = ((XmlRpcString)response.ResponseData).Value;
 

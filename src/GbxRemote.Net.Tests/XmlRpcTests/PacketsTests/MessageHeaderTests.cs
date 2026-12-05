@@ -17,39 +17,39 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         }
 
         [Fact]
-        public void FromIOAsync_Correctly_Parses_MethodCall_Message() {
+        public async Task FromIOAsync_Correctly_Parses_MethodCall_Message() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodCallHeaderBytes);
 
-            MessageHeader header = MessageHeader.FromIOAsync(io).GetAwaiter().GetResult();
+            MessageHeader header = await MessageHeader.FromIOAsync(io);
 
             Assert.Equal(1123, header.MessageLength);
             Assert.Equal((uint)5, header.Handle);
         }
 
         [Fact]
-        public void FromIOAsync_Correctly_Parses_MethodResponse_Message() {
+        public async Task FromIOAsync_Correctly_Parses_MethodResponse_Message() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodResponseBytes);
 
-            MessageHeader header = MessageHeader.FromIOAsync(io).GetAwaiter().GetResult();
+            MessageHeader header = await MessageHeader.FromIOAsync(io);
 
             Assert.Equal(159, header.MessageLength);
             Assert.Equal(0x80000004, header.Handle);
         }
 
         [Fact]
-        public void IsCallback_Returns_True_On_MethodCall() {
+        public async Task IsCallback_Returns_True_On_MethodCall() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodCallHeaderBytes);
 
-            MessageHeader header = MessageHeader.FromIOAsync(io).GetAwaiter().GetResult();
+            MessageHeader header = await MessageHeader.FromIOAsync(io);
 
             Assert.True(header.IsCallback);
         }
 
         [Fact]
-        public void IsCallback_Returns_False_On_MethodResponse() {
+        public async Task IsCallback_Returns_False_On_MethodResponse() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodResponseBytes);
 
-            MessageHeader header = MessageHeader.FromIOAsync(io).GetAwaiter().GetResult();
+            MessageHeader header = await MessageHeader.FromIOAsync(io);
 
             Assert.False(header.IsCallback);
         }

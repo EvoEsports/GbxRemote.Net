@@ -30,7 +30,7 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
 
         //[Fact]
         // TODO: Fix this for Linux
-        public void Correctly_Serializes_Call_With_String_And_Integer_Args() {
+        internal void Correctly_Serializes_Call_With_String_And_Integer_Args() {
             MethodCall call = new("Example.Method.Name", 0x80000001,
                 new XmlRpcBaseType[] {
                     new XmlRpcString("Example Value 1"),

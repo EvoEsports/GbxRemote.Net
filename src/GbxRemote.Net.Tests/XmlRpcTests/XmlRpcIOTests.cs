@@ -10,11 +10,11 @@ using Xunit;
 namespace GbxRemote.Net.Tests.XmlRpcTests {
     public class XmlRpcIOTests {
         [Fact]
-        public void Reads_One_Byte_Correctly() {
+        public async Task Reads_One_Byte_Correctly() {
             MemoryStream stream = new(new byte[] { 0xa4 });
             XmlRpcIO io = new(stream);
 
-            byte[] read = io.ReadBytesAsync(1).GetAwaiter().GetResult();
+            byte[] read = await io.ReadBytesAsync(1, TestContext.Current.CancellationToken);
 
             Assert.Equal(0xa4, read[0]);
         }
@@ -27,11 +27,11 @@ namespace GbxRemote.Net.Tests.XmlRpcTests {
         [InlineData((byte)0x01)]
         [InlineData((byte)0xff)]
         [InlineData((byte)0x1, (byte)0x2, (byte)0x3, (byte)0x4, (byte)0x5, (byte)0x6, (byte)0x7, (byte)0x8, (byte)0x9, (byte)0x10)]
-        public void Correctly_Reads_Byte_Sequence(params byte[] byteSequence) {
+        public async Task Correctly_Reads_Byte_Sequence(params byte[] byteSequence) {
             MemoryStream stream = new(byteSequence);
             XmlRpcIO io = new(stream);
 
-            byte[] readBytes = io.ReadBytesAsync(byteSequence.Length).GetAwaiter().GetResult();
+            byte[] readBytes = await io.ReadBytesAsync(byteSequence.Length, TestContext.Current.CancellationToken);
 
             Assert.Equal(byteSequence, readBytes);
         }
