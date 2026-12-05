@@ -32,5 +32,14 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.ExtraTypesTests {
 
             Assert.Equal("VGVzdCBJbnB1dA==", result);
         }
+
+        [Fact]
+        public void Equal_Base64_Values_Have_Equal_Hash_Codes() {
+            GbxBase64 first = new("Test Input");
+            GbxBase64 second = GbxBase64.FromBase64String("VGVzdCBJbnB1dA==");
+
+            Assert.Equal(first, second);
+            Assert.Equal(first.GetHashCode(), second.GetHashCode());
+        }
     }
 }

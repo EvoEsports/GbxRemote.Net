@@ -31,6 +31,7 @@ public partial class GbxRemoteClient
         );
     }
 
+    [Obsolete]
     public async Task<TmGameInfo> GetCurrentGameInfoAsync()
     {
         return (TmGameInfo) XmlRpcTypes.ToNativeValue<TmGameInfo>(
@@ -38,6 +39,7 @@ public partial class GbxRemoteClient
         );
     }
 
+    [Obsolete]
     public async Task<TmGameInfo> GetNextGameInfoAsync()
     {
         return (TmGameInfo) XmlRpcTypes.ToNativeValue<TmGameInfo>(
@@ -45,6 +47,7 @@ public partial class GbxRemoteClient
         );
     }
 
+    [Obsolete]
     public async Task<TmCurrentNextValue<TmGameInfo>> GetGameInfosAsync()
     {
         return (TmCurrentNextValue<TmGameInfo>) XmlRpcTypes.ToNativeValue<TmCurrentNextValue<TmGameInfo>>(

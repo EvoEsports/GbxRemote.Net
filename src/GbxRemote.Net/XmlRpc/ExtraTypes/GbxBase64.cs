@@ -34,6 +34,13 @@ public class GbxBase64(byte[] data) : IEquatable<GbxBase64>
         return Data.SequenceEqual(other.Data);
     }
 
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.AddBytes(Data);
+        return hash.ToHashCode();
+    }
+
     public override string ToString()
     {
         return Convert.ToBase64String(Data);

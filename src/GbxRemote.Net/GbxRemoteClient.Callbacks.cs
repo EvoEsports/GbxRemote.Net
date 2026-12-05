@@ -48,7 +48,7 @@ public partial class GbxRemoteClient
     public Task EnableCallbackTypeAsync() =>
         EnableCallbackTypeAsync(GbxCallbackType.ModeScript | GbxCallbackType.Internal | GbxCallbackType.Checkpoints);
 
-    private async Task InternalInvokeEventsAsync(Delegate[]? invocationList, EventArgs e)
+    private async Task InternalInvokeEventsAsync(Delegate[] invocationList, EventArgs e)
     {
         if (invocationList == null)
         {
