@@ -7,5 +7,6 @@
     <Project Path="Examples/MulticallExample/MulticallExample.csproj" />
   </Folder>
   <Project Path="GbxRemote.Net.Tests/GbxRemote.Net.Tests.csproj" />
+  <Project Path="GbxRemote.Net.UnloadProbe/GbxRemote.Net.UnloadProbe.csproj" />
   <Project Path="GbxRemote.Net/GbxRemote.Net.csproj" />
 </Solution>

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GbxRemote.Net\GbxRemote.Net.csproj" />
+    <ProjectReference Include="..\GbxRemote.Net.UnloadProbe\GbxRemote.Net.UnloadProbe.csproj" />
   </ItemGroup>
 
 </Project>

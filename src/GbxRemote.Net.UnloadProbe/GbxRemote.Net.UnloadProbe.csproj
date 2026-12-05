@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Loaded by the unload test into a collectible context, like a plugin that uses the client. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GbxRemote.Net\GbxRemote.Net.csproj" />
+  </ItemGroup>
+
+</Project>
