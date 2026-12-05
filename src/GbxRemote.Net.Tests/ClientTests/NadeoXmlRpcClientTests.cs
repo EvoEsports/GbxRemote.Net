@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using GbxRemote.Net.Tests.Fakes;
+using GbxRemoteNet;
 using GbxRemoteNet.Exceptions;
 using GbxRemoteNet.XmlRpc;
 using GbxRemoteNet.XmlRpc.Types;
@@ -136,6 +137,34 @@ public class NadeoXmlRpcClientTests
 
         await handled.Task.WaitAsync(Timeout, Token);
         Assert.False(client.IsConnected);
+    }
+
+    [Fact]
+    public async Task ModeScript_Response_Is_Returned_And_Converted()
+    {
+        await using var server = new FakeXmlRpcServer(ModeScriptServer.Respond);
+        await using var client = new GbxRemoteClient("127.0.0.1", server.Port);
+        await client.ConnectAsync(cancellationToken: Token);
+
+        var response = await client.GetModeScriptResponseAsync<ModeScriptServer.Score>("Probe.GetScore")
+            .WaitAsync(Timeout, Token);
+
+        Assert.Equal("probe", response.Login);
+        Assert.Equal(42, response.Points);
+    }
+
+    [Fact]
+    public async Task Disconnect_Fails_A_Waiting_ModeScript_Call()
+    {
+        await using var server = new FakeXmlRpcServer();
+        await using var client = new GbxRemoteClient("127.0.0.1", server.Port);
+        await client.ConnectAsync(cancellationToken: Token);
+
+        var call = client.GetModeScriptResponseAsync("Never.Answered", [], Token);
+        await Task.Delay(100, Token);
+        await client.DisconnectAsync();
+
+        await Assert.ThrowsAsync<XmlRpcConnectionClosedException>(() => call.WaitAsync(Timeout, Token));
     }
 
     [Fact]

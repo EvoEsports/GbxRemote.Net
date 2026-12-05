@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using GbxRemoteNet.Exceptions;
@@ -14,8 +13,8 @@ namespace GbxRemoteNet;
 
 public partial class GbxRemoteClient
 {
-    private readonly ConcurrentDictionary<string, (JObject, XmlRpcBaseType[])> _msResponses = new();
-    private readonly ConcurrentDictionary<string, ManualResetEvent> _msSignals = new();
+    private readonly ConcurrentDictionary<string, TaskCompletionSource<(JObject, XmlRpcBaseType[])>> _msResponses =
+        new();
 
     private (JObject, XmlRpcBaseType[]) ParseModeScriptCallback(MethodCall call)
     {
@@ -43,11 +42,10 @@ public partial class GbxRemoteClient
         if (data.ContainsKey("responseid"))
         {
             var responseId = data["responseid"].Value<string>();
-            if (_msSignals.ContainsKey(responseId))
+            if (_msResponses.TryRemove(responseId, out var response))
             {
                 // we have a modescript callback response
-                _msResponses[responseId] = (data, extraArgs);
-                _msSignals[responseId].Set();
+                response.TrySetResult((data, extraArgs));
 
                 if (!_options.InvokeEventOnModeScriptMethodResponse)
                     return Task.CompletedTask;
@@ -69,22 +67,45 @@ public partial class GbxRemoteClient
     /// <param name="method">Name of the method.</param>
     /// <param name="args">Parameters to be passed with the method call.</param>
     /// <returns>Parsed JSON result from the method call.</returns>
-    public async Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, params string[] args)
+    public Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, params string[] args) =>
+        GetModeScriptResponseAsync(method, args, CancellationToken.None);
+
+    /// <summary>
+    ///     Call a ModeScript method and wait for the response.
+    /// </summary>
+    /// <param name="method">Name of the method.</param>
+    /// <param name="args">Parameters to be passed with the method call.</param>
+    /// <param name="cancellationToken">Stops waiting for the response.</param>
+    /// <returns>Parsed JSON result from the method call.</returns>
+    /// <exception cref="XmlRpcConnectionClosedException">The connection closed before the response arrived.</exception>
+    public async Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, string[] args,
+        CancellationToken cancellationToken)
     {
         var responseId = Guid.NewGuid().ToString();
-        var passArgs = new List<string>(args);
-        passArgs.Add(responseId);
+        var response =
+            new TaskCompletionSource<(JObject, XmlRpcBaseType[])>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _msResponses[responseId] = response;
+        try
+        {
+            await TriggerModeScriptEventArrayAsync(method, [..args, responseId]).ConfigureAwait(false);
+            return await response.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _msResponses.TryRemove(responseId, out _);
+        }
+    }
 
-        // send call
-        _msSignals[responseId] = new ManualResetEvent(false);
-        await TriggerModeScriptEventArrayAsync(method, passArgs.ToArray());
-
-        // wait for response
-        _msSignals[responseId].WaitOne();
-        _msResponses.Remove(responseId, out var response);
-        _msSignals.Remove(responseId, out _);
-
-        return response;
+    /// <summary>
+    ///     Fails the mode script calls that still wait for a response.
+    /// </summary>
+    protected override void OnConnectionClosed(Exception error)
+    {
+        foreach (var responseId in _msResponses.Keys)
+        {
+            if (_msResponses.TryRemove(responseId, out var response))
+                response.TrySetException(new XmlRpcConnectionClosedException(error));
+        }
     }
 
     /// <summary>

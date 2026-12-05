@@ -2166,6 +2166,16 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     public Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, params string[] args);
 
     /// <summary>
+    /// Call a ModeScript method and wait for the response.
+    /// </summary>
+    /// <param name="method">Name of the method.</param>
+    /// <param name="args">Parameters to be passed with the method call.</param>
+    /// <param name="cancellationToken">Stops waiting for the response.</param>
+    /// <returns>Parsed JSON result from the method call.</returns>
+    public Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, string[] args,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Call a ModeScript method and wait for the response and convert it to a native type.
     /// </summary>
     /// <param name="method">Name of the method.</param>
