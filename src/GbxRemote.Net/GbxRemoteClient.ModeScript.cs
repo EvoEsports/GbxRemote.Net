@@ -39,23 +39,10 @@ public partial class GbxRemoteClient
     /// <returns></returns>
     private async Task HandleModeScriptCallback(MethodCall call)
     {
-        var (data, extraArgs) = ParseModeScriptCallback(call);
-
-        if (data.ValueKind == JsonValueKind.Object &&
-            data.TryGetProperty("responseid", out var responseId) &&
-            responseId.ValueKind == JsonValueKind.String &&
-            _msResponses.TryRemove(responseId.GetString()!, out var response))
-        {
-            // we have a modescript callback response
-            response.TrySetResult((data, extraArgs));
-
-            if (!_options.InvokeEventOnModeScriptMethodResponse)
-                return;
-        }
-
-        // invoke the generic event
         if (OnModeScriptCallback is not { } handlers)
             return;
+
+        var (data, _) = ParseModeScriptCallback(call);
 
         var method = ((XmlRpcString) call.Arguments[0]).Value;
         foreach (IGbxRemoteClient.ModeScriptCallbackAction handler in handlers.GetInvocationList())
@@ -105,6 +92,27 @@ public partial class GbxRemoteClient
         {
             _msResponses.TryRemove(responseId, out _);
         }
+    }
+
+    /// <summary>
+    ///     Answers a waiting <see cref="GetModeScriptResponseAsync(string, string[], CancellationToken)" /> as the response
+    ///     arrives, so a callback handler can wait for one; the response reaches <see cref="OnModeScriptCallback" /> only if
+    ///     the options say so.
+    /// </summary>
+    protected override bool InterceptCallback(MethodCall call)
+    {
+        if (call.Method != "ManiaPlanet.ModeScriptCallbackArray" || _msResponses.IsEmpty)
+            return false;
+
+        var (data, extraArgs) = ParseModeScriptCallback(call);
+        if (data.ValueKind != JsonValueKind.Object ||
+            !data.TryGetProperty("responseid", out var responseId) ||
+            responseId.ValueKind != JsonValueKind.String ||
+            !_msResponses.TryRemove(responseId.GetString()!, out var response))
+            return false;
+
+        response.TrySetResult((data, extraArgs));
+        return !_options.InvokeEventOnModeScriptMethodResponse;
     }
 
     /// <summary>

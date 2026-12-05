@@ -46,7 +46,7 @@ public partial class GbxRemoteClient : NadeoXmlRpcClient, IGbxRemoteClient
     /// <param name="options">Options for the Gbx client.</param>
     /// <param name="logger">Logger to use.</param>
     public GbxRemoteClient(string host, int port, GbxRemoteClientOptions options, ILogger logger = null) : base(host,
-        port, logger)
+        port, logger, options.CallbackDispatch)
     {
         OnCallback += GbxRemoteClient_OnCallback;
         _options = options;

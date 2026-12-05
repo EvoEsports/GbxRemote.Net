@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using GbxRemoteNet.Exceptions;
 using GbxRemoteNet.Interfaces.XmlRpc;
@@ -13,17 +14,26 @@ using Microsoft.Extensions.Logging;
 namespace GbxRemoteNet.XmlRpc;
 
 /// <summary>
-///     Client for the XML-RPC protocol of Nadeo's dedicated servers. Everything the client runs in the background (the
-///     receive loop, callback handlers) ends when it disconnects, and <see cref="DisposeAsync" /> waits for it, so a
-///     disposed client keeps nothing alive.
+///     Client for the XML-RPC protocol of Nadeo's dedicated servers. Callbacks reach <see cref="OnCallback" /> in parallel,
+///     or in the order the server sent them (<see cref="CallbackDispatch" />). Everything the client runs in the background
+///     (the receive loop, the callback handlers) ends when it disconnects, and <see cref="DisposeAsync" /> waits for it, so
+///     a disposed client keeps nothing alive.
 /// </summary>
-public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : INadeoXmlRpcClient
+/// <param name="host">The server's host name or address.</param>
+/// <param name="port">The server's XML-RPC port.</param>
+/// <param name="logger">Logs the connection and, at trace level, every message.</param>
+/// <param name="callbackDispatch">Whether callbacks are handled in parallel or one after another.</param>
+public class NadeoXmlRpcClient(
+    string host,
+    int port,
+    ILogger logger = null,
+    CallbackDispatch callbackDispatch = CallbackDispatch.Concurrent) : INadeoXmlRpcClient
 {
     private static readonly TimeSpan ConnectHeaderTimeout = TimeSpan.FromSeconds(1);
 
-    private readonly ConcurrentDictionary<Task, byte> _callbacks = new();
     private readonly Lock _gate = new();
     private readonly AsyncLocal<bool> _inCallback = new();
+    private Task _callbacksDone = Task.CompletedTask;
     private Task _closing = Task.CompletedTask;
     private Connection _connection;
     private uint _handler = 0x80000000;
@@ -83,8 +93,9 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
                 throw new InvalidOperationException("The client is already connected.");
             }
 
-            // Started under the gate, so whoever closes the connection finds its loop.
+            // Started under the gate, so whoever closes the connection finds its loops.
             _connection = connection;
+            _callbacksDone = connection.CallbackLoop = Task.Run(() => RunCallbacksAsync(connection), CancellationToken.None);
             connection.ReceiveLoop = Task.Run(() => ReceiveLoopAsync(connection), CancellationToken.None);
         }
 
@@ -155,7 +166,8 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
     public async ValueTask DisposeAsync()
     {
         await DisconnectAsync();
-        await DrainCallbacksAsync();
+        if (!_inCallback.Value)
+            await Volatile.Read(ref _callbacksDone);
         GC.SuppressFinalize(this);
     }
 
@@ -166,6 +178,14 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
     protected virtual void OnConnectionClosed(Exception error)
     {
     }
+
+    /// <summary>
+    ///     Sees every callback as it arrives, before the ordered delivery to <see cref="OnCallback" />: for answers a call
+    ///     waits for, which must not queue behind the handler that waits. Runs on the receive loop, so it must be quick.
+    /// </summary>
+    /// <param name="call">The callback.</param>
+    /// <returns>Whether the callback was handled and must not reach <see cref="OnCallback" />.</returns>
+    protected virtual bool InterceptCallback(MethodCall call) => false;
 
     private async Task<TcpClient> OpenAsync(int retries, int retryTimeout, CancellationToken cancellationToken)
     {
@@ -216,7 +236,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
                 logger?.LogTrace("================== MESSAGE END ==================");
 
                 if (response.IsCallback)
-                    Dispatch(new MethodCall(response));
+                    Enqueue(connection, new MethodCall(response));
                 else if (connection.Pending.TryRemove(response.Header.Handle, out var pending))
                     pending.TrySetResult(response);
             }
@@ -276,7 +296,12 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
 
             connection.FailPending(error);
             OnConnectionClosed(error);
-            await DrainCallbacksAsync();
+
+            // The callbacks that arrived are still delivered; a handler that disconnects doesn't wait for itself.
+            connection.Callbacks.Writer.TryComplete();
+            if (!_inCallback.Value)
+                await connection.CallbackLoop;
+
             await RaiseAsync(OnDisconnected, nameof(OnDisconnected));
             logger?.LogDebug("Client disconnected from XML-RPC server");
         }
@@ -287,19 +312,51 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
     }
 
     /// <summary>
-    ///     Runs the callback handlers off the receive loop, so a slow handler doesn't hold back responses.
+    ///     Queues a callback for the ordered delivery, unless <see cref="InterceptCallback" /> handles it.
     /// </summary>
-    private void Dispatch(MethodCall call)
+    private void Enqueue(Connection connection, MethodCall call)
     {
-        var task = Task.Run(() => InvokeCallbackAsync(call), CancellationToken.None);
-        _callbacks.TryAdd(task, 0);
-        task.ContinueWith(static (done, state) => ((ConcurrentDictionary<Task, byte>)state).TryRemove(done, out _),
-            _callbacks, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        try
+        {
+            if (InterceptCallback(call))
+                return;
+        }
+        catch (Exception e)
+        {
+            logger?.LogError(e, "Intercepting the callback {Method} failed", call.Method);
+        }
+
+        connection.Callbacks.Writer.TryWrite(call);
+    }
+
+    /// <summary>
+    ///     Delivers the callbacks of a connection off the receive loop, one after another or each in a task of its own,
+    ///     until the connection closed, the queue is empty and the handlers finished.
+    /// </summary>
+    private async Task RunCallbacksAsync(Connection connection)
+    {
+        _inCallback.Value = true;
+        var running = new ConcurrentDictionary<Task, byte>();
+        await foreach (var call in connection.Callbacks.Reader.ReadAllAsync())
+        {
+            if (callbackDispatch == CallbackDispatch.Ordered)
+            {
+                await InvokeCallbackAsync(call);
+                continue;
+            }
+
+            var task = Task.Run(() => InvokeCallbackAsync(call), CancellationToken.None);
+            running.TryAdd(task, 0);
+            _ = task.ContinueWith(static (done, state) => ((ConcurrentDictionary<Task, byte>)state).TryRemove(done, out _),
+                running, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
+
+        while (!running.IsEmpty)
+            await Task.WhenAll(running.Keys);
     }
 
     private async Task InvokeCallbackAsync(MethodCall call)
     {
-        _inCallback.Value = true;
         if (OnCallback is not { } handlers)
             return;
 
@@ -314,18 +371,6 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
                 logger?.LogError(e, "A callback handler for {Method} failed", call.Method);
             }
         }
-    }
-
-    /// <summary>
-    ///     Waits for the callback handlers that run, unless a handler asks, which would wait for itself.
-    /// </summary>
-    private async Task DrainCallbacksAsync()
-    {
-        if (_inCallback.Value)
-            return;
-
-        while (!_callbacks.IsEmpty)
-            await Task.WhenAll(_callbacks.Keys);
     }
 
     private async Task RaiseAsync(INadeoXmlRpcClient.TaskAction handlers, string name)
@@ -347,7 +392,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
     }
 
     /// <summary>
-    ///     One TCP connection with its receive loop and the calls waiting for a response.
+    ///     One TCP connection with its receive loop, its queue of callbacks and the calls waiting for a response.
     /// </summary>
     private sealed class Connection(TcpClient tcpClient, XmlRpcIO io)
     {
@@ -359,6 +404,11 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         public ConcurrentDictionary<uint, TaskCompletionSource<ResponseMessage>> Pending { get; } = new();
 
         public Task ReceiveLoop { get; set; } = Task.CompletedTask;
+
+        public Channel<MethodCall> Callbacks { get; } =
+            Channel.CreateUnbounded<MethodCall>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
+
+        public Task CallbackLoop { get; set; } = Task.CompletedTask;
 
         public CancellationToken Token => _closed.Token;
 

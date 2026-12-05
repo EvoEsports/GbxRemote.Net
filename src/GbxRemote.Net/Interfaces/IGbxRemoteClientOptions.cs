@@ -1,4 +1,6 @@
-﻿namespace GbxRemoteNet.Interfaces;
+﻿using GbxRemoteNet.XmlRpc;
+
+namespace GbxRemoteNet.Interfaces;
 
 public interface IGbxRemoteClientOptions
 {
@@ -17,4 +19,10 @@ public interface IGbxRemoteClientOptions
     ///     is a response for a ModeScript method call.
     /// </summary>
     public bool InvokeEventOnModeScriptMethodResponse { get; set; }
+
+    /// <summary>
+    ///     Whether callbacks are handled in parallel (the default) or one after another, in the order the server sent
+    ///     them.
+    /// </summary>
+    public CallbackDispatch CallbackDispatch { get; set; }
 }

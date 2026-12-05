@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -169,6 +170,94 @@ public class NadeoXmlRpcClientTests
         await client.DisconnectAsync();
 
         await Assert.ThrowsAsync<XmlRpcConnectionClosedException>(() => call.WaitAsync(Timeout, Token));
+    }
+
+    [Fact]
+    public async Task Ordered_Callbacks_Arrive_In_The_Order_The_Server_Sent_Them()
+    {
+        await using var server = new FakeXmlRpcServer();
+        await using var client = new NadeoXmlRpcClient("127.0.0.1", server.Port, callbackDispatch: CallbackDispatch.Ordered);
+        var received = new List<int>();
+        var all = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.OnCallback += async call =>
+        {
+            var index = ((XmlRpcInteger)call.Arguments[0]).Value;
+            // Handlers that take different times must not overtake each other.
+            await Task.Delay(index % 3 == 0 ? 5 : 0);
+            received.Add(index);
+            if (received.Count == 50)
+                all.TrySetResult();
+        };
+        await client.ConnectAsync(cancellationToken: Token);
+
+        for (var index = 0; index < 50; index++)
+            await server.SendCallbackAsync("Ordered.Callback", Xml.Int(index));
+
+        await all.Task.WaitAsync(Timeout, Token);
+        Assert.Equal(Enumerable.Range(0, 50), received);
+    }
+
+    [Fact]
+    public async Task Callbacks_Run_In_Parallel_By_Default()
+    {
+        await using var server = new FakeXmlRpcServer();
+        await using var client = new NadeoXmlRpcClient("127.0.0.1", server.Port);
+        var second = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.OnCallback += async call =>
+        {
+            // The first handler finishes only once the second one ran, which needs them to run in parallel.
+            if (call.Method == "First.Callback")
+                await second.Task;
+            else
+                second.TrySetResult();
+        };
+        await client.ConnectAsync(cancellationToken: Token);
+
+        await server.SendCallbackAsync("First.Callback");
+        await server.SendCallbackAsync("Second.Callback");
+
+        await second.Task.WaitAsync(Timeout, Token);
+    }
+
+    [Fact]
+    public async Task A_Slow_Ordered_Callback_Handler_Does_Not_Hold_Back_Responses()
+    {
+        await using var server = new FakeXmlRpcServer(request => Task.FromResult(Xml.String(request.Method)));
+        await using var client = new NadeoXmlRpcClient("127.0.0.1", server.Port, callbackDispatch: CallbackDispatch.Ordered);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.OnCallback += async _ =>
+        {
+            started.TrySetResult();
+            await release.Task;
+        };
+        await client.ConnectAsync(cancellationToken: Token);
+        await server.SendCallbackAsync("Slow.Callback");
+        await started.Task.WaitAsync(Timeout, Token);
+
+        var response = await client.CallAsync("Echo.Method", [], Token).WaitAsync(Timeout, Token);
+
+        Assert.Equal("Echo.Method", ((XmlRpcString)response.ResponseData).Value);
+        release.SetResult();
+    }
+
+    [Fact]
+    public async Task An_Ordered_Callback_Handler_May_Wait_For_A_ModeScript_Response()
+    {
+        await using var server = new FakeXmlRpcServer(ModeScriptServer.Respond);
+        await using var client = new GbxRemoteClient("127.0.0.1", server.Port,
+            new GbxRemoteClientOptions { CallbackDispatch = CallbackDispatch.Ordered });
+        var score = new TaskCompletionSource<ModeScriptServer.Score>(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.OnCallback += async call =>
+        {
+            if (call.Method == "Ask.ForScore")
+                score.TrySetResult(await client.GetModeScriptResponseAsync("Probe.GetScore", ModeScriptJsonContext.Default.Score, [], Token));
+        };
+        await client.ConnectAsync(cancellationToken: Token);
+
+        await server.SendCallbackAsync("Ask.ForScore");
+
+        Assert.Equal(42, (await score.Task.WaitAsync(Timeout, Token)).Points);
     }
 
     [Fact]
