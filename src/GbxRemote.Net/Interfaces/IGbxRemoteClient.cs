@@ -1463,12 +1463,6 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     public Task<bool> EchoAsync(string publicParam, string internalParam);
 
     /// <summary>
-    /// Returns the current number of planets on the server account.
-    /// </summary>
-    /// <returns></returns>
-    public Task<int> GetServerPlanetsAsync();
-
-    /// <summary>
     /// Get some system infos, including connection rates (in kbps).
     /// </summary>
     /// <returns></returns>

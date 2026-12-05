@@ -59,13 +59,6 @@ public partial class GbxRemoteClient
         );
     }
 
-    public async Task<int> GetServerPlanetsAsync()
-    {
-        return (int) XmlRpcTypes.ToNativeValue<int>(
-            await CallOrFaultAsync("GetServerPlanets")
-        );
-    }
-
     public async Task<TmSystemInfo> GetSystemInfoAsync()
     {
         return (TmSystemInfo) XmlRpcTypes.ToNativeValue<TmSystemInfo>(
