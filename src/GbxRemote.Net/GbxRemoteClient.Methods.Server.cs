@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using GbxRemoteNet.Structs;
 using GbxRemoteNet.XmlRpc;
 using GbxRemoteNet.XmlRpc.ExtraTypes;
@@ -408,14 +407,6 @@ public partial class GbxRemoteClient
     {
         return (bool) XmlRpcTypes.ToNativeValue<bool>(
             await CallOrFaultAsync("StopServer")
-        );
-    }
-
-    [Obsolete]
-    public async Task<TmNetworkStats> GetNetworkStatsAsync()
-    {
-        return (TmNetworkStats) XmlRpcTypes.ToNativeValue<TmNetworkStats>(
-            await CallOrFaultAsync("GetNetworkStats")
         );
     }
 

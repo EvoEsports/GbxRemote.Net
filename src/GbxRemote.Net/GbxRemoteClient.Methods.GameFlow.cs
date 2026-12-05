@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using GbxRemoteNet.Structs;
 using GbxRemoteNet.XmlRpc;
 
@@ -28,30 +27,6 @@ public partial class GbxRemoteClient
     {
         return (bool) XmlRpcTypes.ToNativeValue<bool>(
             await CallOrFaultAsync("AutoTeamBalance")
-        );
-    }
-
-    [Obsolete]
-    public async Task<TmGameInfo> GetCurrentGameInfoAsync()
-    {
-        return (TmGameInfo) XmlRpcTypes.ToNativeValue<TmGameInfo>(
-            await CallOrFaultAsync("GetCurrentGameInfo")
-        );
-    }
-
-    [Obsolete]
-    public async Task<TmGameInfo> GetNextGameInfoAsync()
-    {
-        return (TmGameInfo) XmlRpcTypes.ToNativeValue<TmGameInfo>(
-            await CallOrFaultAsync("GetNextGameInfo")
-        );
-    }
-
-    [Obsolete]
-    public async Task<TmCurrentNextValue<TmGameInfo>> GetGameInfosAsync()
-    {
-        return (TmCurrentNextValue<TmGameInfo>) XmlRpcTypes.ToNativeValue<TmCurrentNextValue<TmGameInfo>>(
-            await CallOrFaultAsync("GetGameInfos")
         );
     }
 

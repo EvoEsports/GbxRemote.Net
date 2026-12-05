@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using GbxRemoteNet.Structs;
 using GbxRemoteNet.XmlRpc;
 
@@ -10,14 +9,6 @@ namespace GbxRemoteNet;
 /// </summary>
 public partial class GbxRemoteClient
 {
-    public async Task<string> SetTeamInfoAsync(string par1, double par2, string par3, string par4, double par5,
-        string par6, string par7, double par8, string par9)
-    {
-        return (string) XmlRpcTypes.ToNativeValue<string>(
-            await CallOrFaultAsync("SetTeamInfo", par1, par2, par3, par4, par5, par6, par7, par8, par9)
-        );
-    }
-
     public async Task<TmTeamInfo> GetTeamInfoAsync(int team)
     {
         return (TmTeamInfo) XmlRpcTypes.ToNativeValue<TmTeamInfo>(

@@ -479,28 +479,6 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     public Task<bool> AutoTeamBalanceAsync();
 
     /// <summary>
-    /// Returns a struct containing the current game settings.
-    /// </summary>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<TmGameInfo> GetCurrentGameInfoAsync();
-
-    /// <summary>
-    /// Returns a struct containing the game settings for the next map.
-    /// </summary>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<TmGameInfo> GetNextGameInfoAsync();
-
-    /// <summary>
-    /// Returns a struct containing two other structures, the first containing the current game settings and the second the
-    /// game settings for next map. The first structure is named CurrentGameInfos and the second NextGameInfos.
-    /// </summary>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<TmCurrentNextValue<TmGameInfo>> GetGameInfosAsync();
-
-    /// <summary>
     /// Set whether to override the players preferences and always display all opponents). Only available to Admin.
     /// Requires a map restart to be taken into account.
     /// </summary>
@@ -856,9 +834,7 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// HasJoinedGame * 100000000
     /// SpectatorStatus = Spectator + TemporarySpectator * 10 + PureSpectator * 100 + AutoTarget * 1000 + CurrentTargetId *
     /// 10000
-    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank. In addition, for legacy
-    /// trackmania modes it also contains BestTime, Score, NbrLapsFinished, LadderScore, and an array BestCheckpoints that
-    /// contains the checkpoint times for the best race.
+    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank.
     /// </summary>
     /// <param name="serverType"></param>
     /// <returns></returns>
@@ -869,9 +845,7 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// teams are returned. In other modes, it's the individual players' scores) This method take two parameters. The first
     /// parameter specifies the maximum number of infos to be returned, and the second one the starting index in the
     /// ranking.  The ranking returned is a list of structures.
-    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank. In addition, for legacy
-    /// trackmania modes it also contains BestTime, Score, NbrLapsFinished, LadderScore, and an array BestCheckpoints that
-    /// contains the checkpoint times for the best race.
+    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank.
     /// </summary>
     /// <param name="maxInfos"></param>
     /// <param name="startRatingIndex"></param>
@@ -881,9 +855,7 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// <summary>
     /// Returns the current ranking for the race in progressof the player with the specified login (or list of
     /// comma-separated logins). The ranking returned is a list of structures.
-    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank. In addition, for legacy
-    /// trackmania modes it also contains BestTime, Score, NbrLapsFinished, LadderScore, and an array BestCheckpoints that
-    /// contains the checkpoint times for the best race.
+    /// Each structure contains the following fields : Login, NickName, PlayerId and Rank.
     /// </summary>
     /// <param name="playerLogin"></param>
     /// <returns></returns>
@@ -1243,46 +1215,6 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// <param name="startIndex"></param>
     /// <returns></returns>
     public Task<TmIgnoreListEntry[]> GetIgnoreListAsync(int maxInfos, int startIndex);
-
-    #endregion
-
-    #region Payments & Bills
-
-    /// <summary>
-    /// Pay planets from the server account to a player, returns the BillId. This method takes three parameters: Login of
-    /// the payee, Cost in planets to pay and a Label to send with the payment. The creation of the transaction itself may
-    /// cost planets, so you need to have planets on the server account. Only available to Admin.
-    /// </summary>
-    /// <param name="login"></param>
-    /// <param name="planets"></param>
-    /// <param name="label"></param>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<int> PayAsync(string login, int planets, string label);
-
-    /// <summary>
-    /// Create a bill, send it to a player, and return the BillId. This method takes four parameters: LoginFrom of the
-    /// payer, Cost in planets the player has to pay, Label of the transaction and an optional LoginTo of the payee (if
-    /// empty string, then the server account is used). The creation of the transaction itself may cost planets, so you
-    /// need to have planets on the server account. Only available to Admin.
-    /// </summary>
-    /// <param name="loginFrom"></param>
-    /// <param name="planets"></param>
-    /// <param name="label"></param>
-    /// <param name="loginTo"></param>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<int> SendBillAsync(string loginFrom, int planets, string label, string loginTo = null);
-
-    /// <summary>
-    /// Returns the current state of a bill. This method takes one parameter, the BillId. Returns a struct containing
-    /// State, StateName and TransactionId. Possible enum values are: CreatingTransaction, Issued, ValidatingPayement,
-    /// Payed, Refused, Error.
-    /// </summary>
-    /// <param name="billId"></param>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<TmBillState> GetBillStateAsync(int billId);
 
     #endregion
 
@@ -1886,17 +1818,6 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     public Task<bool> StopServerAsync();
 
     /// <summary>
-    /// Returns a struct containing the networks stats of the server. The structure contains the following fields : Uptime,
-    /// NbrConnection, MeanConnectionTime, MeanNbrPlayer, RecvNetRate, SendNetRate, TotalReceivingSize, TotalSendingSize
-    /// and an array of structures named PlayerNetInfos.
-    /// Each structure of the array PlayerNetInfos contains the following fields : Login, IPAddress, LastTransferTime,
-    /// DeltaBetweenTwoLastNetState, PacketLossRate. Only available to SuperAdmin.
-    /// </summary>
-    /// <returns></returns>
-    [Obsolete]
-    public Task<TmNetworkStats> GetNetworkStatsAsync();
-
-    /// <summary>
     /// Start a server on lan, using the current configuration. Only available to SuperAdmin.
     /// </summary>
     /// <returns></returns>
@@ -1977,23 +1898,6 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     #endregion
 
     #region Teams
-
-    /// <summary>
-    /// Set Team names and colors (deprecated). Only available to Admin.
-    /// </summary>
-    /// <param name="par1"></param>
-    /// <param name="par2"></param>
-    /// <param name="par3"></param>
-    /// <param name="par4"></param>
-    /// <param name="par5"></param>
-    /// <param name="par6"></param>
-    /// <param name="par7"></param>
-    /// <param name="par8"></param>
-    /// <param name="par9"></param>
-    /// <returns></returns>
-    [Obsolete("Deprecated and not used in TM2 and later games.")]
-    public Task<string> SetTeamInfoAsync(string par1, double par2, string par3, string par4, double par5,
-        string par6, string par7, double par8, string par9);
 
     /// <summary>
     /// Return Team info for a given clan (0 = no clan, 1, 2). The structure contains: Name, ZonePath, City, EmblemUrl,

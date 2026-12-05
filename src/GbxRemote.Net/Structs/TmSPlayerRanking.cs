@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace GbxRemoteNet.Structs;
+﻿namespace GbxRemoteNet.Structs;
 
 public class TmSPlayerRanking
 {
@@ -23,34 +21,4 @@ public class TmSPlayerRanking
     ///     TM2020
     /// </summary>
     public int Rank { get; set; }
-
-    /// <summary>
-    ///     Legacy
-    /// </summary>
-    [Obsolete]
-    public int BestTime { get; set; }
-
-    /// <summary>
-    ///     Legacy
-    /// </summary>
-    [Obsolete]
-    public int[] BestCheckpoints { get; set; }
-
-    /// <summary>
-    ///     Legacy
-    /// </summary>
-    [Obsolete]
-    public int Score { get; set; }
-
-    /// <summary>
-    ///     Legacy
-    /// </summary>
-    [Obsolete]
-    public int NbrLapsFinished { get; set; }
-
-    /// <summary>
-    ///     Legacy
-    /// </summary>
-    [Obsolete]
-    public double LadderScore { get; set; }
 }

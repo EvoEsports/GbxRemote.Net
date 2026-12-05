@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using GbxRemoteNet.Structs;
 using GbxRemoteNet.XmlRpc;
 
@@ -351,34 +350,6 @@ public partial class GbxRemoteClient
     {
         return (TmIgnoreListEntry[]) XmlRpcTypes.ToNativeValue<TmIgnoreListEntry>(
             await CallOrFaultAsync("CleanIgnoreList", maxInfos, startIndex)
-        );
-    }
-
-    #endregion
-
-    #region Payments & Bills
-
-    [Obsolete]
-    public async Task<int> PayAsync(string login, int planets, string label)
-    {
-        return (int) XmlRpcTypes.ToNativeValue<int>(
-            await CallOrFaultAsync("Pay", login, planets, label)
-        );
-    }
-
-    [Obsolete]
-    public async Task<int> SendBillAsync(string loginFrom, int planets, string label, string loginTo = null)
-    {
-        return (int) XmlRpcTypes.ToNativeValue<int>(
-            await CallOrFaultAsync("SendBill", loginFrom, planets, label, loginTo)
-        );
-    }
-
-    [Obsolete]
-    public async Task<TmBillState> GetBillStateAsync(int billId)
-    {
-        return (TmBillState) XmlRpcTypes.ToNativeValue<TmBillState>(
-            await CallOrFaultAsync("SendBill", billId)
         );
     }
 
