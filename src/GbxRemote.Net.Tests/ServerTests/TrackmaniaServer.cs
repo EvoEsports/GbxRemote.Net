@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using GbxRemoteNet;
 using Xunit;
 
 namespace GbxRemote.Net.Tests.ServerTests;
@@ -49,6 +50,27 @@ public sealed class TrackmaniaServer : IAsyncLifetime
 
         _container = Create();
         await _container.StartAsync();
+        await WaitUntilPlayingAsync(Host, Port);
+    }
+
+    /// <summary>
+    ///     Waits until the server plays its map (status 4): the log reports the map loaded while the server is still
+    ///     launching.
+    /// </summary>
+    public static async Task WaitUntilPlayingAsync(string host, int port)
+    {
+        await using var client = new GbxRemoteClient(host, port);
+        if (!await client.LoginAsync("SuperAdmin", SuperAdminPassword))
+            throw new InvalidOperationException("Could not log in to the Trackmania server.");
+
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(60);
+        while ((await client.GetStatusAsync()).Code != 4)
+        {
+            if (DateTime.UtcNow > deadline)
+                throw new TimeoutException("The Trackmania server did not start playing within 60 seconds.");
+
+            await Task.Delay(200);
+        }
     }
 
     public async ValueTask DisposeAsync()
