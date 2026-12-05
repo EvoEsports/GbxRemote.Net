@@ -17,10 +17,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Configure .NET 8
+      - name: Configure .NET 10
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Setup Dependencies
         run: dotnet restore $SOLUTION
@@ -29,7 +29,7 @@ jobs:
         run: dotnet build $SOLUTION --configuration Release -p:Version=${{github.ref_name}} --no-restore
 
       - name: Run Tests
-        run: dotnet test $SOLUTION /p:Configuration=Release --verbosity normal
+        run: dotnet test --solution $SOLUTION --configuration Release
 
       - name: Nuget Pack
         run: dotnet pack $PROJECT /p:Version=${{github.ref_name}} -c Release --no-build --output package/
