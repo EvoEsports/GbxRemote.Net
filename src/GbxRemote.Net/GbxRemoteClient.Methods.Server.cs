@@ -52,10 +52,10 @@ public partial class GbxRemoteClient
         );
     }
 
-    public async Task<bool> EchoAsync(string par1, string par2)
+    public async Task<bool> EchoAsync(string publicParam, string internalParam)
     {
         return (bool) XmlRpcTypes.ToNativeValue<bool>(
-            await CallOrFaultAsync("Echo", par1, par2)
+            await CallOrFaultAsync("Echo", publicParam, internalParam)
         );
     }
 

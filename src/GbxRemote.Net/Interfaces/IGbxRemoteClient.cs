@@ -1457,10 +1457,10 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// custom votes. If used in a callvote, the first parameter will be used as the vote message on the clients. Only
     /// available to Admin.
     /// </summary>
-    /// <param name="par1"></param>
-    /// <param name="par2"></param>
+    /// <param name="publicParam">Shown to the clients when used in a callvote; the callback's second argument.</param>
+    /// <param name="internalParam">The callback's first argument.</param>
     /// <returns></returns>
-    public Task<bool> EchoAsync(string par1, string par2);
+    public Task<bool> EchoAsync(string publicParam, string internalParam);
 
     /// <summary>
     /// Returns the current number of planets on the server account.
