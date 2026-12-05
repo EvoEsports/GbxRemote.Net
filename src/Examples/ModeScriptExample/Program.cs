@@ -1,10 +1,11 @@
 ﻿using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Examples.Common;
 using GbxRemoteNet;
 using GbxRemoteNet.Structs.ModeScript;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
 
 namespace ModeScriptExample;
 
@@ -12,6 +13,11 @@ public class CallbacksList : TmModeScriptResponse
 {
     public string[] Callbacks { get; set; }
 }
+
+// Mode script responses are converted with source-generated metadata; the keys are lower case.
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
+[JsonSerializable(typeof(CallbacksList))]
+internal partial class ModeScriptJsonContext : JsonSerializerContext;
 
 internal class Program
 {
@@ -36,7 +42,7 @@ internal class Program
         await client.EnableCallbackTypeAsync();
 
         // get all modescript callbacks
-        var response = await client.GetModeScriptResponseAsync<CallbacksList>("XmlRpc.GetCallbacksList");
+        var response = await client.GetModeScriptResponseAsync("XmlRpc.GetCallbacksList", ModeScriptJsonContext.Default.CallbacksList);
         Console.WriteLine("ModeScript Callbacks:");
         foreach (var callback in response.Callbacks) Console.WriteLine($"- {callback}");
 
@@ -44,11 +50,11 @@ internal class Program
         await Task.Delay(-1);
     }
 
-    private static async Task Client_OnModeScriptCallback(string method, JObject data)
+    private static async Task Client_OnModeScriptCallback(string method, JsonElement data)
     {
         if (method == "Trackmania.Event.GiveUp")
         {
-            var playerLogin = data["login"].Value<string>();
+            var playerLogin = data.GetProperty("login").GetString();
             var player = await client.GetPlayerInfoAsync(playerLogin);
             Console.WriteLine($"{player.NickName} gave up");
         }

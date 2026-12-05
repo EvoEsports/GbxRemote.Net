@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using GbxRemoteNet.Enums;
@@ -9,7 +11,6 @@ using GbxRemoteNet.Structs;
 using GbxRemoteNet.XmlRpc.ExtraTypes;
 using GbxRemoteNet.XmlRpc.Packets;
 using GbxRemoteNet.XmlRpc.Types;
-using Newtonsoft.Json.Linq;
 
 namespace GbxRemoteNet.Interfaces;
 
@@ -2150,7 +2151,7 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// <param name="method">Name of the method that was called.</param>
     /// <param name="data">Parsed JSON data that came with the callback.</param>
     /// <returns></returns>
-    public delegate Task ModeScriptCallbackAction(string method, JObject data);
+    public delegate Task ModeScriptCallbackAction(string method, JsonElement data);
 
     /// <summary>
     /// Triggered when any ModeScript callback is sent from the server.
@@ -2163,7 +2164,7 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// <param name="method">Name of the method.</param>
     /// <param name="args">Parameters to be passed with the method call.</param>
     /// <returns>Parsed JSON result from the method call.</returns>
-    public Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, params string[] args);
+    public Task<(JsonElement, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, params string[] args);
 
     /// <summary>
     /// Call a ModeScript method and wait for the response.
@@ -2172,29 +2173,44 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// <param name="args">Parameters to be passed with the method call.</param>
     /// <param name="cancellationToken">Stops waiting for the response.</param>
     /// <returns>Parsed JSON result from the method call.</returns>
-    public Task<(JObject, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, string[] args,
+    public Task<(JsonElement, XmlRpcBaseType[])> GetModeScriptResponseAsync(string method, string[] args,
         CancellationToken cancellationToken);
 
     /// <summary>
     /// Call a ModeScript method and wait for the response and convert it to a native type.
     /// </summary>
     /// <param name="method">Name of the method.</param>
+    /// <param name="responseType">Metadata of the response type from a source-generated <c>JsonSerializerContext</c>.</param>
     /// <param name="args">Parameters to be passed with the method call.</param>
     /// <typeparam name="TResponse">Type of the response data.</typeparam>
     /// <returns>Parsed JSON result from the method call.</returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    public Task<TResponse> GetModeScriptResponseAsync<TResponse>(string method, params string[] args);
+    public Task<TResponse> GetModeScriptResponseAsync<TResponse>(string method, JsonTypeInfo<TResponse> responseType,
+        params string[] args);
 
     /// <summary>
     /// Call a ModeScript method and wait for the response and convert it to a native type.
     /// </summary>
     /// <param name="method">Name of the method.</param>
+    /// <param name="responseType">Metadata of the response type from a source-generated <c>JsonSerializerContext</c>.</param>
+    /// <param name="args">Parameters to be passed with the method call.</param>
+    /// <param name="cancellationToken">Stops waiting for the response.</param>
+    /// <typeparam name="TResponse">Type of the response data.</typeparam>
+    /// <returns>Parsed JSON result from the method call.</returns>
+    public Task<TResponse> GetModeScriptResponseAsync<TResponse>(string method, JsonTypeInfo<TResponse> responseType,
+        string[] args, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Call a ModeScript method and wait for the response and convert it to a native type.
+    /// </summary>
+    /// <param name="method">Name of the method.</param>
+    /// <param name="responseType">Metadata of the response type from a source-generated <c>JsonSerializerContext</c>.</param>
     /// <param name="args">Parameters to be passed with the method call.</param>
     /// <typeparam name="TResponse">Type of the response data.</typeparam>
     /// <typeparam name="TExtraArg">Type of the extra argument of the callback.</typeparam>
     /// <returns>Parsed JSON result from the method call.</returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    public Task<(TResponse, TExtraArg)> GetModeScriptResponseAsync<TResponse, TExtraArg>(string method, params string[] args);
+    /// <exception cref="Exceptions.XmlRpcResponseException">The response has no extra argument.</exception>
+    public Task<(TResponse, TExtraArg)> GetModeScriptResponseAsync<TResponse, TExtraArg>(string method,
+        JsonTypeInfo<TResponse> responseType, params string[] args);
 
     #endregion
 }

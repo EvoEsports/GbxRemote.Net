@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using GbxRemote.Net.Tests.Fakes;
@@ -10,6 +11,9 @@ using GbxRemoteNet.XmlRpc.Types;
 using Xunit;
 
 namespace GbxRemote.Net.Tests.ClientTests;
+
+[JsonSerializable(typeof(ModeScriptServer.Score))]
+internal partial class ModeScriptJsonContext : JsonSerializerContext;
 
 public class NadeoXmlRpcClientTests
 {
@@ -146,7 +150,7 @@ public class NadeoXmlRpcClientTests
         await using var client = new GbxRemoteClient("127.0.0.1", server.Port);
         await client.ConnectAsync(cancellationToken: Token);
 
-        var response = await client.GetModeScriptResponseAsync<ModeScriptServer.Score>("Probe.GetScore")
+        var response = await client.GetModeScriptResponseAsync("Probe.GetScore", ModeScriptJsonContext.Default.Score, [], Token)
             .WaitAsync(Timeout, Token);
 
         Assert.Equal("probe", response.Login);
