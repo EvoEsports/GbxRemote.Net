@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using GbxRemoteNet.Exceptions;
@@ -71,10 +72,10 @@ public class ResponseMessage : IPacket
         return XmlRpcTypes.ElementToInstance(valueElement);
     }
 
-    public static async Task<ResponseMessage> FromIOAsync(XmlRpcIO io)
+    public static async Task<ResponseMessage> FromIOAsync(XmlRpcIO io, CancellationToken cancellationToken = default)
     {
-        var header = await MessageHeader.FromIOAsync(io);
-        var message = Encoding.UTF8.GetString(await io.ReadBytesAsync(header.MessageLength));
+        var header = await MessageHeader.FromIOAsync(io, cancellationToken).ConfigureAwait(false);
+        var message = Encoding.UTF8.GetString(await io.ReadBytesAsync(header.MessageLength, cancellationToken).ConfigureAwait(false));
 
         return new ResponseMessage(header, message);
     }

@@ -20,7 +20,7 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         public async Task FromIOAsync_Correctly_Parses_MethodCall_Message() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodCallHeaderBytes);
 
-            MessageHeader header = await MessageHeader.FromIOAsync(io);
+            MessageHeader header = await MessageHeader.FromIOAsync(io, TestContext.Current.CancellationToken);
 
             Assert.Equal(1123, header.MessageLength);
             Assert.Equal((uint)5, header.Handle);
@@ -30,7 +30,7 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         public async Task FromIOAsync_Correctly_Parses_MethodResponse_Message() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodResponseBytes);
 
-            MessageHeader header = await MessageHeader.FromIOAsync(io);
+            MessageHeader header = await MessageHeader.FromIOAsync(io, TestContext.Current.CancellationToken);
 
             Assert.Equal(159, header.MessageLength);
             Assert.Equal(0x80000004, header.Handle);
@@ -40,7 +40,7 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         public async Task IsCallback_Returns_True_On_MethodCall() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodCallHeaderBytes);
 
-            MessageHeader header = await MessageHeader.FromIOAsync(io);
+            MessageHeader header = await MessageHeader.FromIOAsync(io, TestContext.Current.CancellationToken);
 
             Assert.True(header.IsCallback);
         }
@@ -49,7 +49,7 @@ namespace GbxRemote.Net.Tests.XmlRpcTests.PacketsTests {
         public async Task IsCallback_Returns_False_On_MethodResponse() {
             XmlRpcIO io = fixture.NewIO(fixture.MethodResponseBytes);
 
-            MessageHeader header = await MessageHeader.FromIOAsync(io);
+            MessageHeader header = await MessageHeader.FromIOAsync(io, TestContext.Current.CancellationToken);
 
             Assert.False(header.IsCallback);
         }

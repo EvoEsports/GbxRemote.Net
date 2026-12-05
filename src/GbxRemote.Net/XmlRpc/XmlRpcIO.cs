@@ -27,13 +27,7 @@ public class XmlRpcIO(Stream stream)
     /// </summary>
     /// <param name="n">Number of bytes to read.</param>
     /// <returns>The bytes that was read from the connection.</returns>
-    public async Task<byte[]> ReadBytesAsync(int n)
-    {
-        var data = new byte[n];
-        var count = 0;
-        while (n - count > 0) count += await stream.ReadAsync(data.AsMemory(count, n - count));
-        return data;
-    }
+    public Task<byte[]> ReadBytesAsync(int n) => ReadBytesAsync(n, CancellationToken.None);
 
     /// <summary>
     ///     Read a specific number of bytes from the connection.
@@ -47,11 +41,11 @@ public class XmlRpcIO(Stream stream)
     ///     <see cref="P:System.Threading.CancellationToken.None" />.
     /// </param>
     /// <returns>The bytes that was read from the connection.</returns>
+    /// <exception cref="EndOfStreamException">The connection was closed before n bytes arrived.</exception>
     public async Task<byte[]> ReadBytesAsync(int n, CancellationToken token)
     {
         var data = new byte[n];
-        var count = 0;
-        while (n - count > 0) count += await stream.ReadAsync(data.AsMemory(count, n - count), token);
+        await stream.ReadExactlyAsync(data, token).ConfigureAwait(false);
         return data;
     }
 
@@ -60,9 +54,17 @@ public class XmlRpcIO(Stream stream)
     /// </summary>
     /// <param name="bytes">The bytes to write.</param>
     /// <returns></returns>
-    public async Task WriteBytesAsync(byte[] bytes)
+    public Task WriteBytesAsync(byte[] bytes) => WriteBytesAsync(bytes, CancellationToken.None);
+
+    /// <summary>
+    ///     Send and write some bytes to the connection.
+    /// </summary>
+    /// <param name="bytes">The bytes to write.</param>
+    /// <param name="token">The token to monitor for cancellation requests.</param>
+    /// <returns></returns>
+    public async Task WriteBytesAsync(byte[] bytes, CancellationToken token)
     {
-        await stream.WriteAsync(bytes.AsMemory(0, bytes.Length));
-        await stream.FlushAsync();
+        await stream.WriteAsync(bytes, token).ConfigureAwait(false);
+        await stream.FlushAsync(token).ConfigureAwait(false);
     }
 }
