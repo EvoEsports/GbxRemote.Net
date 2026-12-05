@@ -74,8 +74,8 @@ public class ResponseMessage : IPacket
 
     public static async Task<ResponseMessage> FromIOAsync(XmlRpcIO io, CancellationToken cancellationToken = default)
     {
-        var header = await MessageHeader.FromIOAsync(io, cancellationToken).ConfigureAwait(false);
-        var message = Encoding.UTF8.GetString(await io.ReadBytesAsync(header.MessageLength, cancellationToken).ConfigureAwait(false));
+        var header = await MessageHeader.FromIOAsync(io, cancellationToken);
+        var message = Encoding.UTF8.GetString(await io.ReadBytesAsync(header.MessageLength, cancellationToken));
 
         return new ResponseMessage(header, message);
     }

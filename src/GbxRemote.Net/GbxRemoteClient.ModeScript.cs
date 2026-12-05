@@ -98,8 +98,8 @@ public partial class GbxRemoteClient
         _msResponses[responseId] = response;
         try
         {
-            await TriggerModeScriptEventArrayAsync(method, [..args, responseId]).ConfigureAwait(false);
-            return await response.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await TriggerModeScriptEventArrayAsync(method, [..args, responseId]);
+            return await response.Task.WaitAsync(cancellationToken);
         }
         finally
         {
@@ -146,7 +146,7 @@ public partial class GbxRemoteClient
     public async Task<TResponse> GetModeScriptResponseAsync<TResponse>(string method,
         JsonTypeInfo<TResponse> responseType, string[] args, CancellationToken cancellationToken)
     {
-        var (data, _) = await GetModeScriptResponseAsync(method, args, cancellationToken).ConfigureAwait(false);
+        var (data, _) = await GetModeScriptResponseAsync(method, args, cancellationToken);
 
         return data.Deserialize(responseType);
     }
@@ -164,7 +164,7 @@ public partial class GbxRemoteClient
     public async Task<(TResponse, TExtraArg)> GetModeScriptResponseAsync<TResponse, TExtraArg>(string method,
         JsonTypeInfo<TResponse> responseType, params string[] args)
     {
-        var (data, extraArg) = await GetModeScriptResponseAsync(method, args).ConfigureAwait(false);
+        var (data, extraArg) = await GetModeScriptResponseAsync(method, args);
         var dataNative = data.Deserialize(responseType);
 
         if (extraArg.Length < 1)

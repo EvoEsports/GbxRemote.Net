@@ -43,7 +43,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             throw new InvalidOperationException("The client is already connected.");
 
         logger?.LogDebug("Client connecting to the remote XML-RPC server");
-        var tcpClient = await OpenAsync(retries, retryTimeout, cancellationToken).ConfigureAwait(false);
+        var tcpClient = await OpenAsync(retries, retryTimeout, cancellationToken);
         if (tcpClient is null)
             return false;
 
@@ -53,7 +53,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(ConnectHeaderTimeout);
-            header = await ConnectHeader.FromIOAsync(io, timeout.Token).ConfigureAwait(false);
+            header = await ConnectHeader.FromIOAsync(io, timeout.Token);
         }
         catch (Exception e) when (!cancellationToken.IsCancellationRequested)
         {
@@ -89,7 +89,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         }
 
         logger?.LogDebug("Client connected to the XML-RPC server at {Host}:{Port}", host, port);
-        await RaiseAsync(OnConnected, nameof(OnConnected)).ConfigureAwait(false);
+        await RaiseAsync(OnConnected, nameof(OnConnected));
         return true;
     }
 
@@ -117,7 +117,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
                          throw new InvalidOperationException(
                              "Client is not connected. Failed to call remote XMLRPC method.");
 
-        var handle = await GetNextHandle().ConfigureAwait(false);
+        var handle = await GetNextHandle();
         MethodCall call = new(method, handle, args);
 
         logger?.LogTrace("Calling remote method: {Method}", method);
@@ -133,9 +133,8 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             if (connection.IsClosed)
                 throw new XmlRpcConnectionClosedException();
 
-            await connection.WriteAsync(await call.Serialize().ConfigureAwait(false), cancellationToken)
-                .ConfigureAwait(false);
-            return await response.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await connection.WriteAsync(await call.Serialize(), cancellationToken);
+            return await response.Task.WaitAsync(cancellationToken);
         }
         // Closing the socket ends a write with any of these; only the caller's own cancellation stays one.
         catch (Exception e) when (connection.IsClosed && e is not XmlRpcConnectionClosedException &&
@@ -155,8 +154,8 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        await DisconnectAsync().ConfigureAwait(false);
-        await DrainCallbacksAsync().ConfigureAwait(false);
+        await DisconnectAsync();
+        await DrainCallbacksAsync();
         GC.SuppressFinalize(this);
     }
 
@@ -175,7 +174,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             var tcpClient = new TcpClient();
             try
             {
-                await tcpClient.ConnectAsync(host, port, cancellationToken).ConfigureAwait(false);
+                await tcpClient.ConnectAsync(host, port, cancellationToken);
                 return tcpClient;
             }
             catch (Exception e) when (!cancellationToken.IsCancellationRequested)
@@ -192,7 +191,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             if (--retries < 0)
                 return null;
 
-            await Task.Delay(retryTimeout, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(retryTimeout, cancellationToken);
         }
     }
 
@@ -207,8 +206,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         {
             while (true)
             {
-                var response = await ResponseMessage.FromIOAsync(connection.IO, connection.Token)
-                    .ConfigureAwait(false);
+                var response = await ResponseMessage.FromIOAsync(connection.IO, connection.Token);
 
                 logger?.LogTrace("================== MESSAGE START ==================");
                 logger?.LogTrace("Message length: {Length}", response.Header.MessageLength);
@@ -233,7 +231,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         }
 
         logger?.LogError("Receive loop raised an exception: {Msg}", error.Message);
-        await CloseAsync(connection, error, true).ConfigureAwait(false);
+        await CloseAsync(connection, error, true);
     }
 
     /// <summary>
@@ -265,7 +263,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         if (closed is null)
         {
             if (!fromReceiveLoop && !_inCallback.Value)
-                await closing.ConfigureAwait(false);
+                await closing;
             return;
         }
 
@@ -274,12 +272,12 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             logger?.LogDebug("Client is disconnecting from XML-RPC server");
             connection.Close();
             if (!fromReceiveLoop)
-                await connection.ReceiveLoop.ConfigureAwait(false);
+                await connection.ReceiveLoop;
 
             connection.FailPending(error);
             OnConnectionClosed(error);
-            await DrainCallbacksAsync().ConfigureAwait(false);
-            await RaiseAsync(OnDisconnected, nameof(OnDisconnected)).ConfigureAwait(false);
+            await DrainCallbacksAsync();
+            await RaiseAsync(OnDisconnected, nameof(OnDisconnected));
             logger?.LogDebug("Client disconnected from XML-RPC server");
         }
         finally
@@ -309,7 +307,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         {
             try
             {
-                await handler(call).ConfigureAwait(false);
+                await handler(call);
             }
             catch (Exception e)
             {
@@ -327,7 +325,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
             return;
 
         while (!_callbacks.IsEmpty)
-            await Task.WhenAll(_callbacks.Keys).ConfigureAwait(false);
+            await Task.WhenAll(_callbacks.Keys);
     }
 
     private async Task RaiseAsync(INadeoXmlRpcClient.TaskAction handlers, string name)
@@ -339,7 +337,7 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         {
             try
             {
-                await handler().ConfigureAwait(false);
+                await handler();
             }
             catch (Exception e)
             {
@@ -372,10 +370,10 @@ public class NadeoXmlRpcClient(string host, int port, ILogger logger = null) : I
         /// </summary>
         public async Task WriteAsync(byte[] data, CancellationToken cancellationToken)
         {
-            await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await _writeLock.WaitAsync(cancellationToken);
             try
             {
-                await IO.WriteBytesAsync(data, _closed.Token).ConfigureAwait(false);
+                await IO.WriteBytesAsync(data, _closed.Token);
             }
             finally
             {

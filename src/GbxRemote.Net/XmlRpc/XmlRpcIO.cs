@@ -45,7 +45,7 @@ public class XmlRpcIO(Stream stream)
     public async Task<byte[]> ReadBytesAsync(int n, CancellationToken token)
     {
         var data = new byte[n];
-        await stream.ReadExactlyAsync(data, token).ConfigureAwait(false);
+        await stream.ReadExactlyAsync(data, token);
         return data;
     }
 
@@ -64,7 +64,7 @@ public class XmlRpcIO(Stream stream)
     /// <returns></returns>
     public async Task WriteBytesAsync(byte[] bytes, CancellationToken token)
     {
-        await stream.WriteAsync(bytes, token).ConfigureAwait(false);
-        await stream.FlushAsync(token).ConfigureAwait(false);
+        await stream.WriteAsync(bytes, token);
+        await stream.FlushAsync(token);
     }
 }

@@ -21,8 +21,8 @@ public class MessageHeader(int length, uint handle) : IPacket
 
     public static async Task<MessageHeader> FromIOAsync(XmlRpcIO io, CancellationToken cancellationToken = default)
     {
-        var length = BitConverter.ToInt32(await io.ReadBytesAsync(4, cancellationToken).ConfigureAwait(false));
-        var handle = BitConverter.ToUInt32(await io.ReadBytesAsync(4, cancellationToken).ConfigureAwait(false));
+        var length = BitConverter.ToInt32(await io.ReadBytesAsync(4, cancellationToken));
+        var handle = BitConverter.ToUInt32(await io.ReadBytesAsync(4, cancellationToken));
 
         return new MessageHeader(length, handle);
     }
