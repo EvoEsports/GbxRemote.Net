@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using GbxRemoteNet.Exceptions;
 using GbxRemoteNet.Interfaces;
@@ -45,7 +46,7 @@ public partial class GbxRemoteClient : NadeoXmlRpcClient, IGbxRemoteClient
     /// <param name="options">Options for the Gbx client.</param>
     /// <param name="logger">Logger to use.</param>
     public GbxRemoteClient(string host, int port, GbxRemoteClientOptions options, ILogger logger = null) : base(host,
-        port)
+        port, logger)
     {
         OnCallback += GbxRemoteClient_OnCallback;
         _options = options;
@@ -84,11 +85,11 @@ public partial class GbxRemoteClient : NadeoXmlRpcClient, IGbxRemoteClient
         return xmlRpcArgs;
     }
 
-    public async Task<bool> LoginAsync(string login, string password)
+    public async Task<bool> LoginAsync(string login, string password, CancellationToken cancellationToken = default)
     {
         _logger?.LogDebug("Client connecting to GbxRemote");
 
-        if (!await ConnectAsync(_options.ConnectionRetries, _options.ConnectionRetryTimeout))
+        if (!await ConnectAsync(_options.ConnectionRetries, _options.ConnectionRetryTimeout, cancellationToken))
             return false;
 
         await SetApiVersionAsync(DefaultApiVersion);

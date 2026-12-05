@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using GbxRemoteNet.Enums;
 using GbxRemoteNet.Events;
@@ -44,8 +45,9 @@ public interface IGbxRemoteClient : INadeoXmlRpcClient
     /// </summary>
     /// <param name="login">Username to login with.</param>
     /// <param name="password">Password for the provided username.</param>
+    /// <param name="cancellationToken">Cancels connecting.</param>
     /// <returns></returns>
-    public Task<bool> LoginAsync(string login, string password);
+    public Task<bool> LoginAsync(string login, string password, CancellationToken cancellationToken = default);
 
     #endregion
 
