@@ -2,12 +2,10 @@
 <div align="center">
     
 [![Nuget](https://img.shields.io/nuget/v/GbxRemote.NET?style=flat-square)](https://www.nuget.org/packages/GbxRemote.Net)
-[![GitHub](https://img.shields.io/github/license/EvoTM/GbxRemote.NET?style=flat-square)](./LICENSE)
+[![GitHub](https://img.shields.io/github/license/EvoEsports/GbxRemote.NET?style=flat-square)](./LICENSE)
 [![Discord](https://img.shields.io/discord/384138149686935562?label=Discord&style=flat-square)](https://discord.gg/EvoTM)
     
 </div>
-
-### Version 2 Released! It includes some breaking changes, you can find the changelist [here](https://github.com/EvoTM/GbxRemote.Net/releases/tag/2.0.0).
 
 A library for interacting with the [XML-RPC](http://xmlrpc.com/) protocol of [Trackmania](https://www.trackmania.com/) (2020) servers, built with [.NET 10](https://dotnet.microsoft.com/download). It is built using the [task async pattern (TAP)](https://docs.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap). It comes with pre-made methods for all the [documented XML-RPC methods](https://wiki.trackmania.io/en/dedicated-server/XML-RPC/Methods) provided by the trackmania server and allows you to easily hook into and react on callbacks. Interacting with [ModeScript](https://wiki.trackmania.io/en/dedicated-server/XML-RPC/Modescript-documentation) is also simplified through special features.
 
@@ -57,6 +55,6 @@ We give limited support for this library via our [Discord server](https://discor
 Please do not message any of the maintainers privately about getting support for this library.
 
 # Contributing
-If you have any questions, issues, bugs or suggestions, don't hesitate create open an [Issue](https://github.com/EvoTM/GbxRemote.Net/issues/new)! You can also join our [Discord](https://discord.gg/4PKKesS) for questions.
+If you have any questions, issues, bugs or suggestions, don't hesitate to open an [Issue](https://github.com/EvoEsports/GbxRemote.Net/issues/new)! You can also join our [Discord](https://discord.gg/4PKKesS) for questions.
 
 You may also help with development by creating a pull request, _but please create a new branch first_.

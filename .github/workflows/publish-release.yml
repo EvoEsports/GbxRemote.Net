@@ -30,6 +30,9 @@ jobs:
 
       - name: Run Tests
         run: dotnet test --solution $SOLUTION --configuration Release
+        env:
+          # Also runs the tests against a Trackmania server in Docker, as the test workflow does.
+          GBXREMOTE_SERVER_TESTS: 'true'
 
       - name: Nuget Pack
         run: dotnet pack $PROJECT /p:Version=${{github.ref_name}} -c Release --no-build --output package/

@@ -4,17 +4,14 @@
         <RootNamespace>GbxRemoteNet</RootNamespace>
         <Authors>Evo</Authors>
         <Description>GBXRemote client for connecting to the XML-RPC protocol of TrackMania servers.</Description>
-        <Copyright>Evo © 2022</Copyright>
-        <PackageProjectUrl>https://github.com/EvoTM/GbxRemote.Net</PackageProjectUrl>
+        <Copyright>© Evo</Copyright>
+        <PackageProjectUrl>https://github.com/EvoEsports/GbxRemote.Net</PackageProjectUrl>
         <PackageTags>gbxremote,xmlrpc,client,trackmania</PackageTags>
-        <PackageReleaseNotes>This is the second BETA version of the client.</PackageReleaseNotes>
-        <RepositoryUrl>https://github.com/EvoTM/GbxRemote.Net</RepositoryUrl>
+        <PackageReleaseNotes>https://github.com/EvoEsports/GbxRemote.Net/releases</PackageReleaseNotes>
+        <RepositoryUrl>https://github.com/EvoEsports/GbxRemote.Net</RepositoryUrl>
         <RepositoryType>Git</RepositoryType>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageIcon>logo_square.png</PackageIcon>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
-        <PackageIconUrl />
-        <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
